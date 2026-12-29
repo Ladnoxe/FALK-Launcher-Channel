@@ -1,0 +1,7 @@
+{
+  "payload": "ew0KICAic2NoZW1hIjogMSwNCiAgInBhY2tJZCI6ICJnZW5lc2lzIiwNCiAgImNoYW5uZWwiOiAic3RhYmxlIiwNCiAgInNlcXVlbmNlIjogMSwNCiAgInBhY2tWZXJzaW9uIjogIlYyMS41IiwNCiAgIm1hbmlmZXN0VXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9MYWRub3hlL0ZBTEstTGF1bmNoZXItQ2hhbm5lbC9yZWxlYXNlcy9kb3dubG9hZC9wYWNrLVYyMS41L21hbmlmZXN0LWNsaWVudC5qc29uIiwNCiAgIm1hbmlmZXN0U2hhMjU2IjogIjI4MzFlMWU4M2I1YWVlNjI4ZTAyM2RlMzIzNDY3ZTE5MGRmYmQzZjM2MzEyZDU1NDcyZjk4YjU0Y2ZhOGYyMzYiLA0KICAicHVibGlzaGVkQXQiOiAiMjAyNi0xMi0yOVQxOTozNDoxNC40NDAyNjAzKzAwOjAwIiwNCiAgIm5ld3MiOiBbXQ0KfQ==",
+  "signature": {
+    "keyId": "ce4829e28a072736",
+    "value": "xhjnYcme3st8n2FILoiCIPpplhmZoiNi0+heNVy/z4nkKrUx/6Okvdi5lhgiIdNMZKzvL5exVbvlG6Z5YrANDw=="
+  }
+}
