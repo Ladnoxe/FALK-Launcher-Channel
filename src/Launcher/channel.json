@@ -1,0 +1,14 @@
+{
+  "pack": {
+    "packId": "genesis",
+    "channel": "stable",
+    "latestUrl": "https://raw.githubusercontent.com/Ladnoxe/FALK-Launcher-Channel/channel/latest.json",
+    "trustedKeys": [
+      "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcv+qlujjBaWmQbRbgf+8HW4YTk6wQznXQrD++RZCBwSArHN2/255CS3gVR/FIKefhme5DPWFYB80OpU4Xxkn5A=="
+    ],
+    "extraHosts": []
+  },
+  "serverHost": "d1.qwertyx.host",
+  "serverPort": 26524,
+  "profile": "FALK Test"
+}

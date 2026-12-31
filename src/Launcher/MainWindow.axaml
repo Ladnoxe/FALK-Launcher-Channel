@@ -1,0 +1,250 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="using:Falk.Launcher"
+        x:Class="Falk.Launcher.MainWindow" x:DataType="l:MainModel" Title="FALK Launcher" Icon="avares://FalkLauncher/Assets/icon-ice.ico"
+        Width="1280" Height="820" MinWidth="1060" MinHeight="640" Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        WindowDecorations="BorderOnly" ExtendClientAreaToDecorationsHint="True">
+  <Panel x:Name="Root">
+    <Grid ColumnDefinitions="216,*" RowDefinitions="46,*,44">
+      <!-- sidebar -->
+      <Border Grid.RowSpan="3" Background="{StaticResource Side}" BorderBrush="#040A16" BorderThickness="0,0,4,0">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="26,28,10,28">
+            <Image Source="avares://FalkLauncher/Assets/logo-ice.png" Height="52" />
+            <TextBlock Text="FALK" FontSize="40" FontWeight="Bold" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Margin="22,0,18,18" Spacing="10">
+            <Border Classes="rule" />
+            <TextBlock Classes="dim" Text="{Binding AccountText}" TextWrapping="Wrap" />
+            <Button Command="{Binding OpenLoginCommand}" IsVisible="{Binding !SignedIn}" IsEnabled="{Binding Idle}" HorizontalAlignment="Stretch" Content="{l:Tr 'Войти'}" />
+          </StackPanel>
+          <ListBox Classes="nav" ItemsSource="{x:Static l:MainModel.Nav}" SelectedItem="{Binding Current}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="l:NavItem">
+                <StackPanel Orientation="Horizontal" Spacing="18">
+                  <Path Data="{Binding Icon}" Fill="{StaticResource Text}" Stretch="Uniform" Width="26" Height="24" />
+                  <TextBlock Text="{Binding Title}" FontSize="20" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <!-- title bar -->
+      <Border Grid.Column="1" x:Name="TitleBar" Background="{StaticResource Side}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+        <DockPanel LastChildFill="False">
+          <StackPanel Orientation="Horizontal" Spacing="16" Margin="20,0" VerticalAlignment="Center">
+            <TextBlock Text="FALK" FontSize="20" FontWeight="Bold" />
+            <TextBlock Classes="dim" Text="|" FontSize="20" />
+            <TextBlock Classes="dim" Text="{Binding PackTitle}" FontSize="20" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button x:Name="CloseButton" Classes="chrome" DockPanel.Dock="Right" AutomationProperties.Name="{l:Tr 'Закрыть'}"><Path Data="M0,0L12,12M12,0L0,12" Stroke="{StaticResource Text}" StrokeThickness="3" /></Button>
+          <Button x:Name="MaxButton" Classes="chrome" DockPanel.Dock="Right" AutomationProperties.Name="{l:Tr 'Развернуть'}"><Path x:Name="MaxGlyph" Data="M0,0H12V12H0Z" Stroke="{StaticResource Text}" StrokeThickness="3" /></Button>
+          <Button x:Name="MinButton" Classes="chrome" DockPanel.Dock="Right" AutomationProperties.Name="{l:Tr 'Свернуть'}"><Path Data="M0,6H13" Stroke="{StaticResource Text}" StrokeThickness="3" /></Button>
+        </DockPanel>
+      </Border>
+
+      <!-- game -->
+      <Grid Grid.Column="1" Grid.Row="1" Margin="16" IsVisible="{Binding IsGame}" ColumnDefinitions="*,300" RowDefinitions="*,Auto,Auto,Auto" ColumnSpacing="16">
+        <Border ClipToBounds="True" BorderBrush="{StaticResource Line}" BorderThickness="2">
+          <Panel>
+            <Image Source="avares://FalkLauncher/Assets/banner.jpg" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <l:Garland VerticalAlignment="Top" />
+            <Border VerticalAlignment="Bottom" Height="190">
+              <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="#00070E1C" Offset="0" /><GradientStop Color="#B8070E1C" Offset="0.5" /><GradientStop Color="#EE070E1C" Offset="1" /></LinearGradientBrush></Border.Background>
+            </Border>
+            <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="18,0,18,18" BorderBrush="{StaticResource Accent}" BorderThickness="6,0,0,0" Padding="18,2">
+              <StackPanel>
+                <TextBlock Text="{Binding PackTitle}" FontSize="{Binding PackTitleSize}" FontWeight="Bold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding PackLine}" />
+                <TextBlock Text="{Binding ChannelBadge}" IsVisible="{Binding HasChannelBadge}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </Panel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="panel" Padding="0" ClipToBounds="True">
+          <ScrollViewer>
+            <StackPanel Spacing="9" Margin="16,14">
+              <TextBlock Classes="h2" Text="{l:Tr 'СЕРВЕР FALK'}" />
+              <DockPanel IsVisible="{Binding ServerAsked}">
+                <Border DockPanel.Dock="Right" BorderBrush="{StaticResource Line}" BorderThickness="2" Padding="8,2" IsVisible="{Binding ServerOnline}"><TextBlock Text="{Binding ServerVersion}" /></Border>
+                <StackPanel Orientation="Horizontal" Spacing="10" MinHeight="32">
+                  <Panel VerticalAlignment="Center">
+                    <Rectangle Width="15" Height="15" Fill="{StaticResource Accent}" IsVisible="{Binding ServerOnline}" />
+                    <Rectangle Width="15" Height="15" Fill="{StaticResource Bad}" IsVisible="{Binding ServerDown}" />
+                  </Panel>
+                  <TextBlock Text="{Binding ServerState}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DockPanel>
+              <Border Classes="rule" />
+              <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding ServerPingText}" Foreground="{StaticResource Accent}" /><TextBlock Text="{l:Tr 'ПИНГ'}" /></DockPanel>
+              <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding ServerPlayers}" /><TextBlock Text="{l:Tr 'ИГРОКОВ'}" /></DockPanel>
+              <DockPanel><TextBlock DockPanel.Dock="Left" Text="{l:Tr 'СБОРКА'}" Margin="0,0,14,0" /><TextBlock Text="{Binding InstalledText}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding InstalledText}" /></DockPanel>
+              <Border Classes="rule" />
+              <SelectableTextBlock Text="{Binding ServerAddress}" Foreground="{StaticResource Dim}" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Button Command="{Binding PingCommand}" IsEnabled="{Binding Connected}" Padding="12,6" Content="{l:Tr 'Пинг'}" />
+                <Button Grid.Column="1" Command="{Binding CopyServerCommand}" IsEnabled="{Binding Connected}" Padding="8,6" HorizontalAlignment="Stretch" Content="{l:Tr 'Копировать'}" />
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+        <l:SnowCap Grid.Column="1" VerticalAlignment="Top" Margin="0,-6,0,0" />
+
+        <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto,280,Auto" ColumnSpacing="8" Height="76" Margin="0,14,0,0">
+          <Border Classes="panel" Padding="18,0" ClipToBounds="True">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Width="30" Height="30" Margin="0,0,18,0" Background="{StaticResource Accent}" IsVisible="{Binding IsCurrent}" VerticalAlignment="Center">
+                <Path Data="M0,6L5,11L15,0" Stroke="#070E1C" StrokeThickness="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding StatusTitle}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="dim" Text="{Binding StatusLine}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusLine}" />
+                <ProgressBar Value="{Binding Percent}" IsIndeterminate="{Binding Staging}" Maximum="100" Height="8" MinHeight="8" CornerRadius="0" Foreground="{StaticResource Accent}" Background="#091222" IsVisible="{Binding Working}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Button Grid.Column="1" Command="{Binding CheckCommand}" IsEnabled="{Binding CheckEnabled}" Content="{Binding CheckText}" VerticalAlignment="Stretch" />
+          <Button Grid.Column="2" Command="{Binding PackCommand}" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr 'Действия со сборкой'}" ToolTip.Tip="{l:Tr 'Действия со сборкой'}">
+            <Path Data="M0,0H4V4H0ZM8,0H12V4H8ZM16,0H20V4H16Z" Fill="{StaticResource Text}" VerticalAlignment="Center" />
+          </Button>
+          <Button Grid.Column="3" Classes="play" Classes.stop="{Binding MainQuiet}" Command="{Binding MainCommand}" IsEnabled="{Binding MainEnabled}" AutomationProperties.Name="{Binding MainText}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <Path Data="M0,0L16,11L0,22Z" Fill="{StaticResource Text}" VerticalAlignment="Center" IsVisible="{Binding ShowPlayIcon}" />
+              <TextBlock Text="{Binding MainText}" FontSize="{Binding MainTextSize}" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <l:SnowCap Grid.Column="3" VerticalAlignment="Top" Margin="8,-7,8,0" />
+          <Button Grid.Column="4" Command="{Binding SettingsCommand}" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr 'Настройки'}" ToolTip.Tip="{l:Tr 'Настройки'}">
+            <Path Data="F0M5,0H9V2H11V3H12V5H14V9H12V11H11V12H9V14H5V12H3V11H2V9H0V5H2V3H3V2H5ZM5,5V9H9V5Z" Fill="{StaticResource Text}" Stretch="Uniform" Width="26" />
+          </Button>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,12,0,0" Text="{Binding Note}" IsVisible="{Binding HasNote}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+
+      </Grid>
+      <!-- pack -->
+      <ScrollViewer Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsPack}">
+        <StackPanel Margin="28,24" Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+          <TextBlock Classes="h1" Text="{l:Tr 'СБОРКА'}" />
+          <TextBlock Text="{Binding ChannelBadge}" IsVisible="{Binding HasChannelBadge}" Foreground="{StaticResource Accent}" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="28" RowSpacing="8">
+            <TextBlock Classes="dim" Text="{l:Tr 'Стоит'}" /><TextBlock Grid.Column="1" Text="{Binding InstalledText}" />
+            <TextBlock Grid.Row="1" Classes="dim" Text="{l:Tr 'Доступна'}" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AvailableText}" />
+            <TextBlock Grid.Row="2" Classes="dim" Text="{l:Tr 'Опубликована'}" /><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PublishedText}" />
+            <TextBlock Grid.Row="3" Classes="dim" Text="{l:Tr 'Состояние'}" /><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding StatusLine}" TextWrapping="Wrap" MaxWidth="700" HorizontalAlignment="Left" />
+          </Grid>
+          <WrapPanel ItemSpacing="10" LineSpacing="10">
+            <Button Command="{Binding RepairCommand}" IsEnabled="{Binding ConnectedIdle}" Content="{l:Tr 'Проверить и восстановить файлы'}" />
+            <Button Command="{Binding RollbackCommand}" IsEnabled="{Binding CanRollback}" Content="{l:Tr 'Вернуть прошлую версию'}" />
+            <Button Command="{Binding ResetConfigsCommand}" IsEnabled="{Binding ConnectedIdle}" Content="{l:Tr 'Сбросить настройки модов'}" />
+            <Button Command="{Binding OpenGameCommand}" Content="{l:Tr 'Открыть папку игры'}" />
+          </WrapPanel>
+          <TextBlock Text="{Binding Note}" IsVisible="{Binding HasOwnNote}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" />
+          <TextBlock Classes="h2" Text="{l:Tr 'ЧТО ИЗМЕНИЛОСЬ'}" Margin="0,10,0,0" />
+          <ItemsControl ItemsSource="{Binding Changelog}">
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,3" /></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- mods -->
+      <Grid Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsMods}" Margin="28,24" RowDefinitions="Auto,Auto,*" RowSpacing="14">
+        <TextBlock Classes="h1" Text="{l:Tr 'МОДЫ'}" />
+        <DockPanel Grid.Row="1"><TextBox Width="320" PlaceholderText="{l:Tr 'Найти мод'}" Text="{Binding Filter}" /><TextBlock Classes="dim" Text="{Binding ModsTitle}" Margin="18,0" VerticalAlignment="Center" /></DockPanel>
+        <ListBox Grid.Row="2" ItemsSource="{Binding Mods}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="l:ModRow">
+              <Grid ColumnDefinitions="*,310,170" ColumnSpacing="12"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" /><TextBlock Grid.Column="1" Classes="dim" Text="{Binding Details}" /><TextBlock Grid.Column="2" Classes="dim" Text="{Binding Source}" /></Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+
+      <!-- settings -->
+      <ScrollViewer Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsSettings}">
+        <StackPanel Margin="28,24" Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
+          <TextBlock Classes="h1" Text="{l:Tr 'НАСТРОЙКИ'}" />
+          <TextBlock Classes="h2" Text="Язык / Language" />
+          <ListBox Classes="lang" ItemsSource="{Binding Languages}" SelectedIndex="{Binding Language}" AutomationProperties.Name="Язык / Language">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="10" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate><DataTemplate x:DataType="l:L+Lang"><TextBlock Text="{Binding Name}" /></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="h2" Text="{l:Tr 'Игрок'}" Margin="0,12,0,0" />
+          <TextBlock Classes="dim" Text="{Binding AccountText}" TextWrapping="Wrap" />
+          <WrapPanel ItemSpacing="10" LineSpacing="10">
+            <Button Command="{Binding OpenLoginCommand}" IsEnabled="{Binding Idle}" IsVisible="{Binding !SignedIn}" Content="{l:Tr 'Войти или зарегистрироваться'}" />
+            <Button Command="{Binding SignOutCommand}" IsEnabled="{Binding Idle}" IsVisible="{Binding SignedIn}" Content="{l:Tr 'Выйти из аккаунта'}" />
+          </WrapPanel>
+          <TextBlock Classes="dim" Text="{Binding ServerPlayNotice}" IsVisible="{Binding HasServerPlayNotice}" TextWrapping="Wrap" />          <TextBlock Classes="h2" Text="{l:Tr 'Папка игры и диск'}" Margin="0,12,0,0" />
+          <SelectableTextBlock Text="{Binding GameDirText}" Foreground="{StaticResource Dim}" TextWrapping="Wrap" />
+          <WrapPanel ItemSpacing="10" LineSpacing="10">
+            <Button Command="{Binding PickGameCommand}" IsEnabled="{Binding Idle}" Content="{l:Tr 'Выбрать папку игры'}" />
+            <Button Command="{Binding DefaultGameDirCommand}" IsEnabled="{Binding Idle}" IsVisible="{Binding OwnFolder}" Content="{l:Tr 'Вернуть папку FALK'}" />
+          </WrapPanel>
+          <TextBlock Classes="dim" Text="{l:Tr 'Подойдёт пустая папка или прежний профиль, установленный FALK. Другую сборку укажите ниже для импорта: FALK не изменит её миры и настройки.'}" TextWrapping="Wrap" />
+          <TextBlock Classes="h2" Text="{l:Tr 'Память и Java'}" Margin="0,12,0,0" />
+          <TextBlock Classes="dim" Text="{Binding JavaText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <Slider Minimum="2" Maximum="{Binding RamMaxGiB}" TickFrequency="1" IsSnapToTickEnabled="True" Width="260" Value="{Binding RamGiB}" IsEnabled="{Binding RamChoice}" AutomationProperties.Name="{l:Tr 'Максимум памяти Java, ГБ'}" />
+            <TextBlock Text="{Binding RamText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Classes="dim" Text="{Binding RamInfo}" TextWrapping="Wrap" />
+          <Button Command="{Binding PrepareCommand}" IsEnabled="{Binding ConnectedIdle}" HorizontalAlignment="Left" Content="{l:Tr 'Подготовить Java, Minecraft и NeoForge'}" />
+          <TextBlock Classes="h2" Text="{l:Tr 'Импорт готовых файлов'}" Margin="0,12,0,0" />
+          <TextBlock Classes="dim" Text="{l:Tr 'Если сборка уже есть на компьютере, укажите её папку: совпавшие файлы не придётся скачивать. Сама папка не изменится.'}" TextWrapping="Wrap" />
+          <DockPanel><TextBlock Text="{l:Tr 'Папка:'}" Margin="0,0,10,0" /><TextBlock Classes="dim" Text="{Binding ImportText}" TextWrapping="Wrap" /></DockPanel>
+          <WrapPanel ItemSpacing="10" LineSpacing="10">
+            <Button Command="{Binding PickImportCommand}" IsEnabled="{Binding Idle}" Content="{l:Tr 'Выбрать папку'}" />
+            <Button Command="{Binding ClearImportCommand}" IsVisible="{Binding HasImport}" Content="{l:Tr 'Убрать'}" />
+          </WrapPanel>
+          <TextBlock Classes="h2" Text="{l:Tr 'Одновременных загрузок'}" Margin="0,12,0,0" />
+          <StackPanel Orientation="Horizontal" Spacing="14"><Slider Minimum="1" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True" Width="260" Value="{Binding Threads}" /><TextBlock Text="{Binding ThreadsText}" VerticalAlignment="Center" /></StackPanel>
+          <TextBlock Classes="h2" Text="{l:Tr 'Лаунчер'}" Margin="0,12,0,0" />
+          <TextBlock Classes="dim" Text="{Binding LauncherText}" />
+          <WrapPanel ItemSpacing="10" LineSpacing="10">
+            <Button Command="{Binding UpdateLauncherCommand}" IsVisible="{Binding LauncherOutdated}" Content="{Binding LauncherUpdateText}" />
+            <Button Command="{Binding OpenLogsCommand}" Content="{l:Tr 'Открыть логи'}" />
+          </WrapPanel>
+          <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <Border Grid.Column="1" Grid.Row="2" Background="{StaticResource Side}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+        <DockPanel Margin="20,0"><TextBlock DockPanel.Dock="Right" Classes="dim" Text="{Binding LauncherText}" VerticalAlignment="Center" /><TextBlock Text="JAVA 21" VerticalAlignment="Center" /></DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- sign-in: the title bar and the menu stay usable -->
+    <Border Background="#D8040A16" Margin="216,46,0,0" IsVisible="{Binding LoginVisible}">
+      <ScrollViewer>
+        <Border Classes="panel" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" Padding="26,20,26,24">
+          <StackPanel Spacing="12">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="chrome" Command="{Binding CloseLoginCommand}" IsEnabled="{Binding LoginIdle}" Padding="10" AutomationProperties.Name="{l:Tr 'Закрыть окно входа'}"><Path Data="M0,0L12,12M12,0L0,12" Stroke="{StaticResource Text}" StrokeThickness="3" /></Button>
+              <TextBlock Classes="h1" Text="{Binding LoginTitle}" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBox x:Name="NickBox" PlaceholderText="{Binding NickHint}" MaxLength="16" Text="{Binding LoginName}" IsEnabled="{Binding LoginIdle}" />
+            <TextBox Classes="revealPasswordButton" PlaceholderText="{Binding PasswordHint}" PasswordChar="•" MaxLength="128" Text="{Binding LoginPassword}" IsEnabled="{Binding LoginIdle}" />
+            <TextBox PlaceholderText="{l:Tr 'Пароль ещё раз'}" PasswordChar="•" MaxLength="128" Text="{Binding LoginRepeat}" IsVisible="{Binding Registering}" IsEnabled="{Binding LoginIdle}" />
+            <CheckBox IsChecked="{Binding RememberPassword}" IsEnabled="{Binding LoginIdle}" Content="{l:Tr 'Запомнить пароль'}" />
+            <TextBlock Text="{Binding LoginError}" IsVisible="{Binding HasLoginError}" Foreground="{StaticResource Bad}" TextWrapping="Wrap" />
+            <Button Classes="play" Command="{Binding LoginCommand}" IsDefault="True" IsEnabled="{Binding LoginIdle}" HorizontalAlignment="Stretch" Padding="10,8" Content="{Binding LoginText}" />
+            <Button Classes="chrome" Command="{Binding LoginModeCommand}" IsEnabled="{Binding LoginIdle}" HorizontalAlignment="Center" Content="{Binding LoginModeText}" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+    </Border>
+
+    <!-- question -->
+    <Border Background="#D8040A16" Margin="216,46,0,0" IsVisible="{Binding HasQuestion}">
+      <Border Classes="panel" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26">
+        <StackPanel Spacing="22">
+          <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right"><Button Command="{Binding NoCommand}" Content="{l:Tr 'Нет'}" /><Button Command="{Binding YesCommand}" Content="{l:Tr 'Да'}" /></StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>  <Window.Resources>
+  </Window.Resources>
+</Window>

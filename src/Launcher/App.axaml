@@ -1,0 +1,73 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Falk.Launcher.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <FontFamily x:Key="Pixel">avares://FalkLauncher/Assets#Falk Pixel</FontFamily>
+    <SolidColorBrush x:Key="Bg">#070E1C</SolidColorBrush>
+    <SolidColorBrush x:Key="Side">#0B1629</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel">#10203A</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#2A4A73</SolidColorBrush>
+    <SolidColorBrush x:Key="Text">#F0F7FF</SolidColorBrush>
+    <SolidColorBrush x:Key="Dim">#A9C1DC</SolidColorBrush>
+    <SolidColorBrush x:Key="Accent">#5CD0FF</SolidColorBrush>
+    <SolidColorBrush x:Key="AccentDeep">#14508F</SolidColorBrush>
+    <SolidColorBrush x:Key="Bad">#FF7A5C</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBackground">#091222</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver">#091222</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBackgroundFocused">#091222</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBorderBrush">#2A4A73</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver">#6E89A8</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused">#5CD0FF</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground">#F0F7FF</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver">#F0F7FF</SolidColorBrush>
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused">#F0F7FF</SolidColorBrush>
+    <Thickness x:Key="TextControlBorderThemeThickness">2</Thickness>
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme><FluentTheme.Palettes><ColorPaletteResources x:Key="Dark" Accent="#2F8FE8" /></FluentTheme.Palettes></FluentTheme>
+    <Style Selector="Window"><Setter Property="FontFamily" Value="{StaticResource Pixel}" /><Setter Property="FontSize" Value="20" /></Style>
+    <Style Selector="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}" /></Style>
+    <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="30" /><Setter Property="FontWeight" Value="Bold" /></Style>
+    <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="20" /><Setter Property="FontWeight" Value="Bold" /></Style>
+    <Style Selector="TextBlock.dim"><Setter Property="Foreground" Value="{StaticResource Dim}" /></Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{StaticResource Panel}" /><Setter Property="BorderBrush" Value="{StaticResource Line}" />
+      <Setter Property="BorderThickness" Value="2" /><Setter Property="Padding" Value="18" />
+    </Style>
+    <Style Selector="Border.rule"><Setter Property="Height" Value="2" /><Setter Property="Background" Value="{StaticResource Line}" /></Style>
+
+    <Style Selector="Button">
+      <Setter Property="Background" Value="{StaticResource Panel}" /><Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Line}" /><Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="0" /><Setter Property="Padding" Value="16,10" /><Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#1A3357" /><Setter Property="BorderBrush" Value="{StaticResource Accent}" /><Setter Property="Foreground" Value="{StaticResource Text}" /></Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter"><Setter Property="Background" Value="#0A1528" /></Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource Panel}" /><Setter Property="BorderBrush" Value="#1A3357" /><Setter Property="Foreground" Value="#6E89A8" /></Style>
+    <Style Selector="Button:focus-visible"><Setter Property="BorderBrush" Value="{StaticResource Accent}" /></Style>
+
+    <Style Selector="Button.play"><Setter Property="Background" Value="#1668D8" /><Setter Property="BorderBrush" Value="#6CC8FF" /><Setter Property="BorderThickness" Value="4,4,4,8" /><Setter Property="Padding" Value="10,4" /></Style>
+    <Style Selector="Button.play:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#2079EE" /><Setter Property="BorderBrush" Value="#B5E6FF" /></Style>
+    <Style Selector="Button.play:pressed /template/ ContentPresenter"><Setter Property="Background" Value="#104EA6" /></Style>
+    <Style Selector="Button.play.stop"><Setter Property="Background" Value="#2A4A73" /><Setter Property="BorderBrush" Value="#6E89A8" /></Style>
+    <Style Selector="Button.play.stop:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#355D90" /><Setter Property="BorderBrush" Value="#9DBBDD" /></Style>
+    <!-- «Starting» and «the game is open»: not clickable, but still easy to read. -->
+    <Style Selector="Button.play:disabled /template/ ContentPresenter"><Setter Property="Background" Value="#1B3A63" /><Setter Property="BorderBrush" Value="#4C82B8" /><Setter Property="Foreground" Value="{StaticResource Text}" /></Style>
+    <Style Selector="Button.chrome"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="16,8" /></Style>
+
+    <Style Selector="ListBox.nav"><Setter Property="Background" Value="Transparent" /><Setter Property="Padding" Value="0" /></Style>
+    <Style Selector="ListBox.nav ListBoxItem"><Setter Property="Padding" Value="22,17" /><Setter Property="Cursor" Value="Hand" /><Setter Property="BorderThickness" Value="5,0,0,0" /><Setter Property="BorderBrush" Value="Transparent" /><Setter Property="CornerRadius" Value="0" /></Style>
+    <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#14294A" /></Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected"><Setter Property="BorderBrush" Value="{StaticResource Accent}" /></Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource AccentDeep}" /></Style>
+    <Style Selector="ListBox.lang"><Setter Property="Background" Value="Transparent" /><Setter Property="Padding" Value="0" /></Style>
+    <Style Selector="ListBox.lang ListBoxItem"><Setter Property="Padding" Value="16,8" /><Setter Property="Cursor" Value="Hand" /><Setter Property="BorderThickness" Value="2" /><Setter Property="BorderBrush" Value="{StaticResource Line}" /><Setter Property="CornerRadius" Value="0" /></Style>
+    <Style Selector="ListBox.lang ListBoxItem /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource Panel}" /></Style>
+    <Style Selector="ListBox.lang ListBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#1A3357" /></Style>
+    <Style Selector="ListBox.lang ListBoxItem:selected"><Setter Property="BorderBrush" Value="{StaticResource Accent}" /></Style>
+    <Style Selector="ListBox.lang ListBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource AccentDeep}" /></Style>
+    <Style Selector="TextBox"><Setter Property="CornerRadius" Value="0" /><Setter Property="MinHeight" Value="46" /><Setter Property="Padding" Value="12,0" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+    <Style Selector="ToolTip"><Setter Property="CornerRadius" Value="0" /><Setter Property="Background" Value="{StaticResource Panel}" /><Setter Property="BorderBrush" Value="{StaticResource Line}" /><Setter Property="MaxWidth" Value="640" /></Style>
+  </Application.Styles>
+</Application>
