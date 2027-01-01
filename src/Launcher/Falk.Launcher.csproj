@@ -19,6 +19,7 @@
     <!-- The green logo and icon belong to the publisher window. -->
     <AvaloniaResource Include="Assets\**" Exclude="Assets\logo.png;Assets\icon.ico" />
     <ProjectReference Include="..\Core\Falk.Core.csproj" />
+    <InternalsVisibleTo Include="Falk.UiSmoke" />
     <None Include="channel.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 </Project>

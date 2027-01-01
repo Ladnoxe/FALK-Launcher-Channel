@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -20,6 +21,17 @@ namespace Falk.Setup;
 /// </summary>
 static class Program
 {
+    static readonly string Language = Guess();
+    /// <summary>The same choice as the launcher makes for a new player: whoever can type Russian reads it.</summary>
+    static string Guess()
+    {
+        string ui = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var reads = new[] { "ru", "uk", "be", "kk", "ky", "tt", "hy", "az", "uz" };
+        var typed = InputLanguage.InstalledInputLanguages.Cast<InputLanguage>().Select(l => l.Culture.TwoLetterISOLanguageName);
+        return typed.Append(ui).Append(CultureInfo.CurrentCulture.TwoLetterISOLanguageName).Any(reads.Contains) ? "ru" : ui;
+    }
+    internal static string T(string russian, string english, string french, string german) => Language switch { "ru" => russian, "fr" => french, "de" => german, _ => english };
+
     const string App = "FALK Launcher", Exe = "FalkLauncher.exe", Uninstaller = "uninstall.exe";
     const string RegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FalkLauncher";
     static readonly string[] Files = { Exe, "channel.json", Uninstaller, "FalkLauncher.previous.exe" };
@@ -41,7 +53,7 @@ static class Program
             if (uninstall)
             {
                 string dir = Path.GetFullPath(Opt("/D=") ?? Path.GetDirectoryName(self)!);
-                if (!silent && !Has("/yes") && MessageBox.Show("Удалить FALK Launcher? Игра, миры и скачанная сборка останутся.", App, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 2;
+                if (!silent && !Has("/yes") && MessageBox.Show(T("Удалить FALK Launcher? Игра, миры и скачанная сборка останутся.", "Remove FALK Launcher? The game, your worlds and the downloaded modpack will stay.", "Supprimer FALK Launcher ? Le jeu, vos mondes et le modpack téléchargé resteront.", "FALK Launcher entfernen? Das Spiel, Ihre Welten und das geladene Modpack bleiben."), App, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 2;
                 if (self.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase))
                 {
                     // A running program cannot delete itself, so a copy in the temp folder does the work.
@@ -52,7 +64,7 @@ static class Program
                     return 0;
                 }
                 Remove(dir, shortcuts, registry);
-                if (!silent) MessageBox.Show("FALK Launcher удалён.", App);
+                if (!silent) MessageBox.Show(T("FALK Launcher удалён.", "FALK Launcher has been removed.", "FALK Launcher a été supprimé.", "FALK Launcher wurde entfernt."), App);
                 return 0;
             }
             string target = Opt("/D=") ?? Installed() ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", App);
@@ -79,10 +91,10 @@ static class Program
     static void Install(string dir, string? shortcuts, bool registry, Action<int> progress)
     {
         using var payload = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip")
-            ?? throw new InvalidOperationException("Это программа удаления: в ней нет файлов лаунчера");
+            ?? throw new InvalidOperationException(T("Это программа удаления: в ней нет файлов лаунчера", "This is the uninstaller: it does not contain the launcher", "Ceci est le programme de désinstallation : il ne contient pas le launcher", "Dies ist das Deinstallationsprogramm: Es enthält den Launcher nicht"));
         using var zip = new ZipArchive(payload, ZipArchiveMode.Read);
         Directory.CreateDirectory(dir);
-        if (Required.FirstOrDefault(f => zip.GetEntry(f) == null) is { } lost) throw new InvalidDataException("В установщике нет файла " + lost);
+        if (Required.FirstOrDefault(f => zip.GetEntry(f) == null) is { } lost) throw new InvalidDataException(T("В установщике нет файла ", "The installer lacks the file ", "Il manque un fichier dans l'installateur : ", "Im Installer fehlt die Datei ") + lost);
         var entries = Files.Select(f => zip.GetEntry(f)).Where(e => e != null).ToList();
         long total = entries.Sum(e => e.Length), done = 0;
         // Everything is unpacked first. The installed version is touched only when all new files are on the disk.
@@ -153,7 +165,7 @@ static class Program
             try { a(); return; }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                if (i == 40) throw new IOException("Файл занят. Закройте FALK Launcher и повторите. " + e.Message, e);
+                if (i == 40) throw new IOException(T("Файл занят. Закройте FALK Launcher и повторите. ", "The file is in use. Close FALK Launcher and try again. ", "Le fichier est utilisé. Fermez FALK Launcher et réessayez. ", "Die Datei wird verwendet. Schließen Sie FALK Launcher und versuchen Sie es erneut. ") + e.Message, e);
                 Thread.Sleep(250);
             }
         }
@@ -166,7 +178,7 @@ sealed class SetupWindow : Form
 
     public SetupWindow(string dir, Action<string, Action<int>> install, string exe)
     {
-        Text = "Установка FALK Launcher";
+        Text = Program.T("Установка FALK Launcher", "FALK Launcher setup", "Installation de FALK Launcher", "FALK Launcher installieren");
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(520, 210);
@@ -178,11 +190,11 @@ sealed class SetupWindow : Form
         Font = new Font("Segoe UI", 10);
         Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
         var title = new Label { Text = "FALK Launcher", Font = new Font("Segoe UI", 18, FontStyle.Bold), Location = new Point(20, 16), AutoSize = true };
-        var hint = new Label { Text = "Папка установки. Права администратора не нужны.", Location = new Point(22, 62), AutoSize = true };
+        var hint = new Label { Text = Program.T("Папка установки. Права администратора не нужны.", "Installation folder. No administrator rights needed.", "Dossier d'installation. Aucun droit d'administrateur requis.", "Installationsordner. Keine Administratorrechte nötig."), Location = new Point(22, 62), AutoSize = true };
         var path = new TextBox { Text = dir, Location = new Point(24, 90), Width = 360 };
         Button Make(string text, int x, int y, int w, Color c) => new() { Text = text, Location = new Point(x, y), Size = new Size(w, 32), FlatStyle = FlatStyle.Flat, BackColor = c };
-        var browse = Make("Выбрать", 394, 87, 102, Color.FromArgb(26, 51, 87));
-        var go = Make("Установить", 356, 154, 140, Color.FromArgb(22, 104, 216));
+        var browse = Make(Program.T("Выбрать", "Browse", "Parcourir", "Wählen"), 394, 87, 102, Color.FromArgb(26, 51, 87));
+        var go = Make(Program.T("Установить", "Install", "Installer", "Installieren"), 356, 154, 140, Color.FromArgb(22, 104, 216));
         var bar = new ProgressBar { Location = new Point(24, 160), Size = new Size(316, 20), Visible = false };
         Controls.AddRange(new Control[] { title, hint, path, browse, go, bar });
         AcceptButton = go;
@@ -205,8 +217,8 @@ sealed class SetupWindow : Form
                 path.Text = target;
                 await Task.Run(() => install(target, p => BeginInvoke(new Action(() => bar.Value = Math.Min(100, p)))));
                 Done = true;
-                hint.Text = "Готово. Ярлык «FALK Launcher» на рабочем столе.";
-                go.Text = "Запустить";
+                hint.Text = Program.T("Готово. Ярлык «FALK Launcher» на рабочем столе.", "Done. The FALK Launcher shortcut is on the desktop.", "Terminé. Le raccourci FALK Launcher est sur le bureau.", "Fertig. Die Verknüpfung FALK Launcher liegt auf dem Desktop.");
+                go.Text = Program.T("Запустить", "Start", "Lancer", "Starten");
             }
             catch (Exception e) { MessageBox.Show(this, e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); path.Enabled = browse.Enabled = true; }
             finally { busy = false; go.Enabled = true; bar.Visible = false; }

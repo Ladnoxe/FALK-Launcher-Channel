@@ -23,6 +23,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime d && Session is { } s)
         {
+            Motion.Choose(s.Settings.Animations);
             var window = new MainWindow(new MainModel(s) { Current = MainModel.Nav[(int)StartPage] });
             // Reported only after the first frame: a launcher that cannot draw its window must be rolled back.
             window.Opened += (_, _) => Dispatcher.UIThread.Post(() => s.ConfirmLauncherUpdate(UpdateToken, UpdateParent), DispatcherPriority.ApplicationIdle);
@@ -86,7 +87,71 @@ public partial class MainWindow : Window
             Close();
         };
         model.GameStarted = () => WindowState = WindowState.Minimized;
-        Opened += async (_, _) => await model.StartAsync();
+        // The player must see why the game has gone.
+        model.GameCrashed = () => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); };
+        SizeChanged += (_, e) => Arrange(e.NewSize.Width);
+        Arrange(Width);
+        page = model.Current.Page;
+        model.PropertyChanged += (_, _) => Follow(model);
+        AddHandler(KeyDownEvent, (_, _) => EndIntro(), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        Intro.PointerPressed += (_, e) => { EndIntro(); e.Handled = true; };
+        if (Motion.On) Intro.IsVisible = true; // before the first frame, so the window does not blink
+        Opened += async (_, _) => { PlayIntro(); await model.StartAsync(); };
+    }
+
+    /// <summary>In a usual window the status has a line of its own, otherwise the speed and the time left would be cut off.</summary>
+    void Arrange(double width)
+    {
+        bool stacked = width < 1500;
+        Grid.SetRow(StatusPanel, stacked ? 0 : 1);
+        Grid.SetColumnSpan(StatusPanel, stacked ? 5 : 1);
+        StatusPanel.Margin = stacked ? new(0, 0, 0, 14) : default;
+        StatusPanel.MinHeight = stacked ? 64 : 0;
+        Grid.SetColumn(CheckButton, stacked ? 0 : 1);
+        CheckButton.HorizontalAlignment = stacked ? Avalonia.Layout.HorizontalAlignment.Stretch : Avalonia.Layout.HorizontalAlignment.Left;
+    }
+
+    Page page;
+    bool asked, signing;
+    /// <summary>A page or a dialog that has just appeared moves into its place.</summary>
+    void Follow(MainModel m)
+    {
+        if (m.Current.Page != page)
+        {
+            page = m.Current.Page;
+            Motion.Enter(page switch { Page.Pack => PackPage, Page.Mods => ModsPage, Page.Settings => SettingsPage, _ => GamePage }, 0, 18);
+        }
+        if (m.LoginVisible != signing && (signing = m.LoginVisible)) { Motion.Run(LoginShade, 160, t => LoginShade.Opacity = t); Motion.Enter(LoginCard, 0, 26, 260); }
+        if (m.HasQuestion != asked && (asked = m.HasQuestion)) { Motion.Run(QuestionShade, 160, t => QuestionShade.Opacity = t); Motion.Enter(QuestionCard, 0, 26, 260); }
+    }
+
+    void PlayIntro()
+    {
+        if (!Intro.IsVisible) return;
+        Motion.Run(IntroLogo, 520, t => { IntroLogo.Opacity = t; IntroLogo.RenderTransform = t < 1 ? new ScaleTransform(0.7 + 0.3 * t, 0.7 + 0.3 * t) : null; });
+        Motion.Enter(IntroName, 34, 0, 480, 220);
+        Motion.Run(IntroLine, 900, t => IntroLine.Width = Math.Round(330 * t / 6) * 6, 260);
+        Motion.Run(Intro, 380, t => Intro.Opacity = 1 - t, 1250, () => Intro.IsVisible = false);
+        Settle(1250);
+        DispatcherTimer.RunOnce(EndIntro, TimeSpan.FromSeconds(4)); // also when no frame is ever drawn
+    }
+
+    void EndIntro()
+    {
+        if (!Intro.IsVisible) return;
+        Motion.Stop(Intro);
+        Intro.IsVisible = false;
+        Settle(0);
+    }
+
+    /// <summary>The parts of the first page come together from their own sides.</summary>
+    void Settle(double delay)
+    {
+        Motion.Enter(SideBar, -60, 0, 420, delay);
+        if (page != Page.Game) return;
+        Motion.Enter(Banner, 0, 24, 420, delay + 60);
+        Motion.Enter(ServerPanel, 50, 0, 420, delay + 140);
+        Motion.Enter(BottomBar, 0, 46, 420, delay + 200);
     }
 
     bool loginShown;

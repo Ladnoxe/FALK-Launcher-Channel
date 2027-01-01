@@ -31,6 +31,28 @@ public static partial class L
         return Index == 1 ? s : s.Replace('.', ',');
     }
 
+    /// <summary>Language for a new player. Whoever can type Russian reads it, also on an English Windows.</summary>
+    public static string Guess()
+    {
+        if (!OperatingSystem.IsWindows()) return "ru";
+        var layouts = new nint[32];
+        int n = Math.Min(GetKeyboardLayoutList(layouts.Length, layouts), layouts.Length);
+        return Guess(GetUserDefaultUILanguage(), layouts.Take(n).Select(l => (ushort)l).Append(GetUserDefaultLangID()));
+    }
+
+    /// <param name="ui">Windows language number of the menus.</param>
+    /// <param name="typed">Languages of the keyboards and of the dates.</param>
+    internal static string Guess(ushort ui, IEnumerable<ushort> typed)
+    {
+        // Russian, Ukrainian, Belarusian, Kazakh, Kyrgyz, Tatar, Armenian, Azerbaijani, Uzbek.
+        static bool Reads(ushort l) => (l & 0x3FF) is 0x19 or 0x22 or 0x23 or 0x3F or 0x40 or 0x44 or 0x2B or 0x2C or 0x43;
+        return Reads(ui) || typed.Any(Reads) ? "ru" : (ui & 0x3FF) switch { 0x0C => "fr", 0x07 => "de", _ => "en" };
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)] static extern ushort GetUserDefaultUILanguage();
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)] static extern ushort GetUserDefaultLangID();
+    [System.Runtime.InteropServices.DllImport("user32.dll", ExactSpelling = true)] static extern int GetKeyboardLayoutList(int size, [System.Runtime.InteropServices.Out] nint[] list);
+
     public static string T(string russian) => Find(russian) ?? (Cyrillic().IsMatch(russian) ? Find("Что-то пошло не так. Подробности записаны в лог.")! : russian);
 
     [GeneratedRegex("[а-яА-ЯёЁ]")] private static partial Regex Cyrillic();

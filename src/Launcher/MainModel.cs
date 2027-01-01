@@ -38,10 +38,13 @@ public sealed class MainModel : INotifyPropertyChanged
     public bool ConnectedIdle => Connected && Idle;
     public Func<string,Task>? CopyText { get; set; }
     public Action? GameStarted { get; set; }
+    public Action? GameCrashed { get; set; }
 
     public MainModel(Session session)
     {
         s = session;
+        // A new player gets the language of the computer. Whoever has played before keeps what he sees.
+        if (s.Settings.Language == null && s.FirstRun) s.Save(s.Settings with { Language = L.Guess() });
         L.Set(s.Settings.Language);
         CopyServerCommand = new(() => _ = CopyAsync(ServerAddress));
         PingCommand = new(() => _ = PingOnceAsync());
@@ -52,13 +55,15 @@ public sealed class MainModel : INotifyPropertyChanged
         RollbackCommand = new(() => Ask("Вернуть предыдущую версию сборки?", () => _ = RollbackAsync()));
         OpenGameCommand = new(() => OpenFolder(s.GameDir));
         OpenLogsCommand = new(() => OpenFolder(s.LogDir));
+        OpenCrashCommand = new(() => { if (crash != null && File.Exists(crash)) Process.Start(new ProcessStartInfo(crash) { UseShellExecute = true }); });
         PickGameCommand = new(() => _ = PickAsync(d => s.Settings with { GameDir = d }));
         DefaultGameDirCommand = new(() => { if (!Idle) return; s.Save(s.Settings with { GameDir = null }); _ = RefreshAsync(); });
         SignOutCommand = new(() => { if (!Busy) { s.ForgetAccount(); note = null; OpenLogin(); } });
         LoginCommand = new(() => _ = LoginAsync());
         LoginModeCommand = new(() => { if (loginBusy) return; registering = !registering; FillLogin(); All(); });
         CloseLoginCommand = new(() => CloseDialog());
-        OpenLoginCommand = new(OpenLogin);        PrepareCommand = new(() => _ = WorkAsync("ГОТОВЛЮ ИГРУ", async ct => { await s.PrepareAsync(StageProgress, ct, deep: true); Dispatcher.UIThread.Post(() => Tell("Java 21, клиент Minecraft и NeoForge подготовлены. При первом запуске FALK докачает игровые ресурсы.")); }));
+        OpenLoginCommand = new(OpenLogin);
+        PrepareCommand = new(() => _ = WorkAsync("ГОТОВЛЮ ИГРУ", async ct => { await s.PrepareAsync(StageProgress, ct, deep: true); Dispatcher.UIThread.Post(() => Tell("Java 21, клиент Minecraft и NeoForge подготовлены. При первом запуске FALK докачает игровые ресурсы.")); }));
         PickImportCommand = new(() => _ = PickAsync(d => s.Settings with { ImportDir = d }));
         ClearImportCommand = new(() => { s.Save(s.Settings with { ImportDir = null }); All(); });
         SettingsCommand = new(() => Current = Nav[3]);
@@ -82,6 +87,7 @@ public sealed class MainModel : INotifyPropertyChanged
     public Command RollbackCommand { get; }
     public Command OpenGameCommand { get; }
     public Command OpenLogsCommand { get; }
+    public Command OpenCrashCommand { get; }
     public Command PickGameCommand { get; }
     public Command DefaultGameDirCommand { get; }
     public Command LoginCommand { get; }
@@ -136,6 +142,8 @@ public sealed class MainModel : INotifyPropertyChanged
     DateTime gameSince;
     long workStarted;
     DispatcherTimer? watch;
+    string? crash;
+    public bool HasCrash => crash != null && note != null;
     /// <summary>From the press of «Play» until the window of the game is there.</summary>
     public bool Launching => playWork || game == GameState.Starting;
     /// <summary>One press is enough: the button sleeps until the game is closed again.</summary>
@@ -156,7 +164,12 @@ public sealed class MainModel : INotifyPropertyChanged
         (game, gameSince) = (now, DateTime.UtcNow);
         if (now == GameState.Closed) watch?.Stop();
         else { watch ??= new(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => LookAtGame()); watch.Start(); }
-        if (before == GameState.Starting && now == GameState.Closed) Tell("Minecraft закрылся, не успев открыться. Нажмите «Играть» ещё раз. Если повторится, откройте логи в настройках.");
+        if (now == GameState.Closed)
+        {
+            crash = s.CrashReport();
+            if (crash != null) { Tell("Minecraft закрылся из-за ошибки. Покажите отчёт администратору, если это повторится."); GameCrashed?.Invoke(); }
+            else if (before == GameState.Starting) Tell("Minecraft закрылся, не успев открыться. Нажмите «Играть» ещё раз. Если повторится, откройте логи в настройках.");
+        }
         if (before == GameState.Starting && now == GameState.Open) GameStarted?.Invoke();
         All();
     }
@@ -243,6 +256,7 @@ public sealed class MainModel : INotifyPropertyChanged
     public string AccountText => s.AccountName ?? L.T("Вы не вошли");
     public bool SignedIn => s.AccountName != null;
 
+    public bool Animations { get => s.Settings.Animations; set { s.Save(s.Settings with { Animations = value }); Motion.Choose(value); Raise(); } }
     public IReadOnlyList<L.Lang> Languages => L.All;
     public int Language
     {
@@ -476,14 +490,14 @@ public sealed class MainModel : INotifyPropertyChanged
     public string? Note => note is { } n ? L.T(n) : null;
     public bool HasNote => note != null;
     public bool HasOwnNote => note != null && Note != StatusLine;
-    void Tell(string text) { note = text; Raise(nameof(Note)); Raise(nameof(HasNote)); Raise(nameof(HasOwnNote)); }
+    void Tell(string text) { note = text; Raise(nameof(Note)); Raise(nameof(HasNote)); Raise(nameof(HasOwnNote)); Raise(nameof(HasCrash)); }
 
     async Task WorkAsync(string title, Func<CancellationToken, Task> job)
     {
         if (!Idle) return;
         work = new();
         workStarted = Environment.TickCount64;
-        (busyTitle, busyLine, Percent, problem, note) = (title, "Сверяю файлы", 0, null, null);
+        (busyTitle, busyLine, Percent, problem, note, crash) = (title, "Сверяю файлы", 0, null, null, null);
         All();
         SetPriority(ProcessPriorityClass.BelowNormal);
         try { await Task.Run(() => job(work.Token)); }

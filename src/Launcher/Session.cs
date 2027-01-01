@@ -25,6 +25,7 @@ public sealed record UserSettings
     public int? MaxRamMb { get; init; }
     /// <summary>Null: Russian.</summary>
     public string? Language { get; init; }
+    public bool Animations { get; init; } = true;
 }
 
 public enum GameState { Closed, Starting, Open }
@@ -102,6 +103,8 @@ public sealed class Session
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "FalkLauncher");
 
     string SettingsFile => Path.Combine(dataDir, "settings.json");
+    /// <summary>Nothing was chosen or installed here yet.</summary>
+    public bool FirstRun => !File.Exists(SettingsFile) && Accounts.Active == null && !Directory.Exists(GameDir);
 
     UserSettings LoadSettings()
     {
@@ -308,6 +311,19 @@ public sealed class Session
             }
             catch (Exception e) when (e is ArgumentException or InvalidOperationException or InvalidDataException or IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { return GameState.Closed; }
         }
+    }
+    /// <summary>What Minecraft or Java wrote about the failure of the last start, if it failed.</summary>
+    public string? CrashReport()
+    {
+        try
+        {
+            if (Json.ReadFile<GameRun>(Marker(GameDir)) is not { Pid: > 0 } run) return null;
+            var since = new DateTime(run.StartUtcTicks, DateTimeKind.Utc);
+            string reports = Path.Combine(GameDir, "crash-reports");
+            return (Directory.Exists(reports) ? Directory.GetFiles(reports, "crash-*.txt") : []).Concat(Directory.GetFiles(GameDir, "hs_err_pid*.log"))
+                .Where(f => File.GetLastWriteTimeUtc(f) > since).MaxBy(File.GetLastWriteTimeUtc);
+        }
+        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { return null; }
     }
     static bool Same(Process p, GameRun run) => !p.HasExited && Math.Abs((double)p.StartTime.ToUniversalTime().Ticks - run.StartUtcTicks) < TimeSpan.TicksPerSecond;
     public bool GameRunning { get { try { EnsureGameClosed(GameDir); return false; } catch (InvalidOperationException) { return true; } } }

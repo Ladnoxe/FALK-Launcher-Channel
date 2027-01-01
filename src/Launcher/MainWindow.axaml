@@ -5,7 +5,7 @@
   <Panel x:Name="Root">
     <Grid ColumnDefinitions="216,*" RowDefinitions="46,*,44">
       <!-- sidebar -->
-      <Border Grid.RowSpan="3" Background="{StaticResource Side}" BorderBrush="#040A16" BorderThickness="0,0,4,0">
+      <Border x:Name="SideBar" Grid.RowSpan="3" Background="{StaticResource Side}" BorderBrush="#040A16" BorderThickness="0,0,4,0">
         <DockPanel>
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="26,28,10,28">
             <Image Source="avares://FalkLauncher/Assets/logo-ice.png" Height="52" />
@@ -44,10 +44,11 @@
       </Border>
 
       <!-- game -->
-      <Grid Grid.Column="1" Grid.Row="1" Margin="16" IsVisible="{Binding IsGame}" ColumnDefinitions="*,300" RowDefinitions="*,Auto,Auto,Auto" ColumnSpacing="16">
-        <Border ClipToBounds="True" BorderBrush="{StaticResource Line}" BorderThickness="2">
+      <Grid x:Name="GamePage" Grid.Column="1" Grid.Row="1" Margin="16" IsVisible="{Binding IsGame}" ColumnDefinitions="*,300" RowDefinitions="*,Auto,Auto,Auto" ColumnSpacing="16">
+        <Border x:Name="Banner" ClipToBounds="True" BorderBrush="{StaticResource Line}" BorderThickness="2">
           <Panel>
             <Image Source="avares://FalkLauncher/Assets/banner.jpg" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <l:SnowFall Calm="{Binding Working}" />
             <l:Garland VerticalAlignment="Top" />
             <Border VerticalAlignment="Bottom" Height="190">
               <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="#00070E1C" Offset="0" /><GradientStop Color="#B8070E1C" Offset="0.5" /><GradientStop Color="#EE070E1C" Offset="1" /></LinearGradientBrush></Border.Background>
@@ -62,7 +63,8 @@
           </Panel>
         </Border>
 
-        <Border Grid.Column="1" Classes="panel" Padding="0" ClipToBounds="True">
+        <Panel x:Name="ServerPanel" Grid.Column="1">
+        <Border Classes="panel" Padding="0" ClipToBounds="True">
           <ScrollViewer>
             <StackPanel Spacing="9" Margin="16,14">
               <TextBlock Classes="h2" Text="{l:Tr 'СЕРВЕР FALK'}" />
@@ -89,10 +91,11 @@
             </StackPanel>
           </ScrollViewer>
         </Border>
-        <l:SnowCap Grid.Column="1" VerticalAlignment="Top" Margin="0,-6,0,0" />
+        <l:SnowCap VerticalAlignment="Top" Margin="0,-6,0,0" />
+        </Panel>
 
-        <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto,280,Auto" ColumnSpacing="8" Height="76" Margin="0,14,0,0">
-          <Border Classes="panel" Padding="18,0" ClipToBounds="True">
+        <Grid x:Name="BottomBar" Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto,280,Auto" RowDefinitions="Auto,76" ColumnSpacing="8" Margin="0,14,0,0">
+          <Border x:Name="StatusPanel" Grid.Row="1" Classes="panel" Padding="18,8" ClipToBounds="True">
             <Grid ColumnDefinitions="Auto,*">
               <Border Width="30" Height="30" Margin="0,0,18,0" Background="{StaticResource Accent}" IsVisible="{Binding IsCurrent}" VerticalAlignment="Center">
                 <Path Data="M0,6L5,11L15,0" Stroke="#070E1C" StrokeThickness="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -104,27 +107,31 @@
               </StackPanel>
             </Grid>
           </Border>
-          <Button Grid.Column="1" Command="{Binding CheckCommand}" IsEnabled="{Binding CheckEnabled}" Content="{Binding CheckText}" VerticalAlignment="Stretch" />
-          <Button Grid.Column="2" Command="{Binding PackCommand}" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr 'Действия со сборкой'}" ToolTip.Tip="{l:Tr 'Действия со сборкой'}">
+          <Button x:Name="CheckButton" Grid.Row="1" Grid.Column="1" Command="{Binding CheckCommand}" IsEnabled="{Binding CheckEnabled}" Content="{Binding CheckText}" VerticalAlignment="Stretch" />
+          <Button Grid.Row="1" Grid.Column="2" Command="{Binding PackCommand}" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr 'Действия со сборкой'}" ToolTip.Tip="{l:Tr 'Действия со сборкой'}">
             <Path Data="M0,0H4V4H0ZM8,0H12V4H8ZM16,0H20V4H16Z" Fill="{StaticResource Text}" VerticalAlignment="Center" />
           </Button>
-          <Button Grid.Column="3" Classes="play" Classes.stop="{Binding MainQuiet}" Command="{Binding MainCommand}" IsEnabled="{Binding MainEnabled}" AutomationProperties.Name="{Binding MainText}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="8,0">
+          <Button Grid.Row="1" Grid.Column="3" Classes="play" Classes.stop="{Binding MainQuiet}" Command="{Binding MainCommand}" IsEnabled="{Binding MainEnabled}" AutomationProperties.Name="{Binding MainText}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="8,0">
             <StackPanel Orientation="Horizontal" Spacing="16">
               <Path Data="M0,0L16,11L0,22Z" Fill="{StaticResource Text}" VerticalAlignment="Center" IsVisible="{Binding ShowPlayIcon}" />
               <TextBlock Text="{Binding MainText}" FontSize="{Binding MainTextSize}" FontWeight="Bold" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <l:SnowCap Grid.Column="3" VerticalAlignment="Top" Margin="8,-7,8,0" />
-          <Button Grid.Column="4" Command="{Binding SettingsCommand}" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr 'Настройки'}" ToolTip.Tip="{l:Tr 'Настройки'}">
+          <l:Gleam Grid.Row="1" Grid.Column="3" Margin="12,4,12,8" Ready="{Binding ShowPlayIcon}" Working="{Binding Launching}" />
+          <l:SnowCap Grid.Row="1" Grid.Column="3" VerticalAlignment="Top" Margin="8,-7,8,0" />
+          <Button Grid.Row="1" Grid.Column="4" Command="{Binding SettingsCommand}" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Tr 'Настройки'}" ToolTip.Tip="{l:Tr 'Настройки'}">
             <Path Data="F0M5,0H9V2H11V3H12V5H14V9H12V11H11V12H9V14H5V12H3V11H2V9H0V5H2V3H3V2H5ZM5,5V9H9V5Z" Fill="{StaticResource Text}" Stretch="Uniform" Width="26" />
           </Button>
         </Grid>
 
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,12,0,0" Text="{Binding Note}" IsVisible="{Binding HasNote}" Foreground="{StaticResource Accent}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,12,0,0" IsVisible="{Binding HasNote}">
+          <Button DockPanel.Dock="Right" Command="{Binding OpenCrashCommand}" IsVisible="{Binding HasCrash}" Padding="12,6" Margin="14,0,0,0" Content="{l:Tr 'Открыть отчёт'}" />
+          <TextBlock Text="{Binding Note}" Foreground="{StaticResource Accent}" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}" />
+        </DockPanel>
 
       </Grid>
       <!-- pack -->
-      <ScrollViewer Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsPack}">
+      <ScrollViewer x:Name="PackPage" Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsPack}">
         <StackPanel Margin="28,24" Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
           <TextBlock Classes="h1" Text="{l:Tr 'СБОРКА'}" />
           <TextBlock Text="{Binding ChannelBadge}" IsVisible="{Binding HasChannelBadge}" Foreground="{StaticResource Accent}" />
@@ -149,7 +156,7 @@
       </ScrollViewer>
 
       <!-- mods -->
-      <Grid Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsMods}" Margin="28,24" RowDefinitions="Auto,Auto,*" RowSpacing="14">
+      <Grid x:Name="ModsPage" Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsMods}" Margin="28,24" RowDefinitions="Auto,Auto,*" RowSpacing="14">
         <TextBlock Classes="h1" Text="{l:Tr 'МОДЫ'}" />
         <DockPanel Grid.Row="1"><TextBox Width="320" PlaceholderText="{l:Tr 'Найти мод'}" Text="{Binding Filter}" /><TextBlock Classes="dim" Text="{Binding ModsTitle}" Margin="18,0" VerticalAlignment="Center" /></DockPanel>
         <ListBox Grid.Row="2" ItemsSource="{Binding Mods}" Background="Transparent">
@@ -162,7 +169,7 @@
       </Grid>
 
       <!-- settings -->
-      <ScrollViewer Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsSettings}">
+      <ScrollViewer x:Name="SettingsPage" Grid.Column="1" Grid.Row="1" IsVisible="{Binding IsSettings}">
         <StackPanel Margin="28,24" Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
           <TextBlock Classes="h1" Text="{l:Tr 'НАСТРОЙКИ'}" />
           <TextBlock Classes="h2" Text="Язык / Language" />
@@ -170,13 +177,15 @@
             <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="10" /></ItemsPanelTemplate></ListBox.ItemsPanel>
             <ListBox.ItemTemplate><DataTemplate x:DataType="l:L+Lang"><TextBlock Text="{Binding Name}" /></DataTemplate></ListBox.ItemTemplate>
           </ListBox>
+          <CheckBox IsChecked="{Binding Animations}" Content="{l:Tr 'Анимации и снег'}" />
           <TextBlock Classes="h2" Text="{l:Tr 'Игрок'}" Margin="0,12,0,0" />
           <TextBlock Classes="dim" Text="{Binding AccountText}" TextWrapping="Wrap" />
           <WrapPanel ItemSpacing="10" LineSpacing="10">
             <Button Command="{Binding OpenLoginCommand}" IsEnabled="{Binding Idle}" IsVisible="{Binding !SignedIn}" Content="{l:Tr 'Войти или зарегистрироваться'}" />
             <Button Command="{Binding SignOutCommand}" IsEnabled="{Binding Idle}" IsVisible="{Binding SignedIn}" Content="{l:Tr 'Выйти из аккаунта'}" />
           </WrapPanel>
-          <TextBlock Classes="dim" Text="{Binding ServerPlayNotice}" IsVisible="{Binding HasServerPlayNotice}" TextWrapping="Wrap" />          <TextBlock Classes="h2" Text="{l:Tr 'Папка игры и диск'}" Margin="0,12,0,0" />
+          <TextBlock Classes="dim" Text="{Binding ServerPlayNotice}" IsVisible="{Binding HasServerPlayNotice}" TextWrapping="Wrap" />
+          <TextBlock Classes="h2" Text="{l:Tr 'Папка игры и диск'}" Margin="0,12,0,0" />
           <SelectableTextBlock Text="{Binding GameDirText}" Foreground="{StaticResource Dim}" TextWrapping="Wrap" />
           <WrapPanel ItemSpacing="10" LineSpacing="10">
             <Button Command="{Binding PickGameCommand}" IsEnabled="{Binding Idle}" Content="{l:Tr 'Выбрать папку игры'}" />
@@ -216,9 +225,9 @@
     </Grid>
 
     <!-- sign-in: the title bar and the menu stay usable -->
-    <Border Background="#D8040A16" Margin="216,46,0,0" IsVisible="{Binding LoginVisible}">
+    <Border x:Name="LoginShade" Background="#D8040A16" Margin="216,46,0,0" IsVisible="{Binding LoginVisible}">
       <ScrollViewer>
-        <Border Classes="panel" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" Padding="26,20,26,24">
+        <Border x:Name="LoginCard" Classes="panel" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" Padding="26,20,26,24">
           <StackPanel Spacing="12">
             <DockPanel>
               <Button DockPanel.Dock="Right" Classes="chrome" Command="{Binding CloseLoginCommand}" IsEnabled="{Binding LoginIdle}" Padding="10" AutomationProperties.Name="{l:Tr 'Закрыть окно входа'}"><Path Data="M0,0L12,12M12,0L0,12" Stroke="{StaticResource Text}" StrokeThickness="3" /></Button>
@@ -237,14 +246,25 @@
     </Border>
 
     <!-- question -->
-    <Border Background="#D8040A16" Margin="216,46,0,0" IsVisible="{Binding HasQuestion}">
-      <Border Classes="panel" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26">
+    <Border x:Name="QuestionShade" Background="#D8040A16" Margin="216,46,0,0" IsVisible="{Binding HasQuestion}">
+      <Border x:Name="QuestionCard" Classes="panel" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26">
         <StackPanel Spacing="22">
           <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right"><Button Command="{Binding NoCommand}" Content="{l:Tr 'Нет'}" /><Button Command="{Binding YesCommand}" Content="{l:Tr 'Да'}" /></StackPanel>
         </StackPanel>
       </Border>
     </Border>
-  </Panel>  <Window.Resources>
-  </Window.Resources>
+
+    <!-- opening: any key or press ends it at once -->
+    <Panel x:Name="Intro" Background="{StaticResource Bg}" IsVisible="False">
+      <l:SnowFall />
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="26">
+        <StackPanel Orientation="Horizontal" Spacing="26" HorizontalAlignment="Center">
+          <Image x:Name="IntroLogo" Source="avares://FalkLauncher/Assets/logo-ice.png" Height="118" RenderTransformOrigin="50%,50%" />
+          <TextBlock x:Name="IntroName" Text="FALK" FontSize="90" FontWeight="Bold" VerticalAlignment="Center" />
+        </StackPanel>
+        <Border Width="330" Height="6" Background="#14294A" HorizontalAlignment="Center"><Rectangle x:Name="IntroLine" Width="0" Fill="{StaticResource Accent}" HorizontalAlignment="Left" /></Border>
+      </StackPanel>
+    </Panel>
+  </Panel>
 </Window>
